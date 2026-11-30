@@ -1,192 +1,354 @@
 # Language Model Implementations
 
-**Exploring the foundations of language generation — one word at a time.**
+**From Statistical N-Grams to Modern Transformers: Exploring the Foundations of Language Generation.**
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AyomideOlumideAttah/Language-Model-Implementations/blob/main/language_model_implementations.ipynb)
-![Python](https://img.shields.io/badge/Python-3-blue?logo=python&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-Numerical%20Computing-013243?logo=numpy)
-![NLP](https://img.shields.io/badge/NLP-Statistical%20Language%20Models-purple)
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E)
+![Gradio](https://img.shields.io/badge/Gradio-FF7C00)
 
 ## Overview
 
-How can a machine learn to predict the next word using nothing more than the patterns in a corpus?
+How do language models decide what word comes next? How do sampling strategies influence generated text? What distinguishes traditional statistical language models from modern transformer-based architectures?
 
-This project explores that question through word-level **n-gram language models implemented from scratch in Python**. It connects probability theory with practical natural language processing (NLP), from vocabulary construction and frequency estimation to probabilistic decoding and incremental text generation.
+This project explores these questions through hands-on implementations, experimentation, and interactive visualization.
 
-The notebook progresses from small, controlled examples to experiments with English Wikipedia, illustrating how context length and sampling strategies influence generated text. No pretrained neural language model is required.
+It combines n-gram language models implemented from scratch with pretrained transformer-based language models, providing an educational platform for understanding the principles behind natural language processing and text generation.
 
-## Features
+Rather than treating language models as black boxes, this project exposes their probability distributions, decoding strategies, and step-by-step generation processes.
 
-- **Configurable n-gram order:** build unigram, bigram, trigram and higher-order models.
-- **Vocabulary encoding:** map words to integer IDs and construct conditional distributions.
-- **Linear interpolation:** combine predictions from multiple context lengths.
-- **Four decoding strategies:** weighted random sampling, greedy decoding, top-k and top-p sampling.
-- **Live generation:** display text progressively in a notebook.
-- **Real-world corpus:** stream Wikipedia articles through Hugging Face Datasets and extract sentences with NLTK.
+## Key Features
 
-## How it works
+- N-gram language models implemented from scratch.
+- Configurable model orders, from unigrams to 5-grams.
+- Linear interpolation as a smoothing strategy.
+- Adjustable interpolation weights.
+- Integration with pretrained GPT-2.
+- Multiple text generation and sampling strategies.
+- Temperature-controlled sampling.
+- Real-time text generation.
+- Interactive probability distribution visualization.
+- Memory-efficient switching between n-gram orders.
+- Experiments using synthetic corpora and English Wikipedia.
+- An interactive Gradio language model playground.
 
-An n-gram model approximates the probability of the next word using the preceding \(n-1\) words:
+## Language Models
 
-$$
-P(w_t \mid w_1,\ldots,w_{t-1}) \approx P(w_t \mid w_{t-n+1},\ldots,w_{t-1})
-$$
+| Model | Architecture | Implementation |
+|---|---|---|
+| `NGramModel` | Statistical | From scratch |
+| `LIPNGramModel` | Statistical with linear interpolation | From scratch |
+| `GPT2Model` | Transformer | Pretrained GPT-2 |
 
-For a context \(c\), the maximum-likelihood estimate is
+### N-Gram Language Models
 
-$$
-P(w\mid c)=\frac{C(c,w)}{\sum_v C(c,v)}.
-$$
+The `NGramModel` class implements traditional statistical language modeling using word frequencies and conditional probability distributions extracted from a training corpus.
 
-Here, \(C(c,w)\) counts occurrences of a context followed by a particular word.
+Supported model orders include:
 
-For a trigram model, linear interpolation aims to combine three distributions:
+- Unigram
+- Bigram
+- Trigram
+- 4-gram
+- 5-gram
 
-$$
-P(w\mid u,v)=\lambda_3P_3(w\mid u,v)+\lambda_2P_2(w\mid v)+\lambda_1P_1(w)
-$$
+Higher-order models incorporate more contextual information but are increasingly susceptible to data sparsity and unseen contexts.
 
-The weights should be nonnegative and sum to one. This is the intended mathematical formulation; see the implementation notes below for current normalization limitations.
+Probability tables for lower orders are retained, allowing the interactive interface to switch between model orders without repeatedly training models.
 
-### Model classes
+### Linear Interpolation
 
-| Class | Purpose |
-| --- | --- |
-| `NGramModel` | Builds vocabulary and probability tables for orders 1 through n. |
-| `LIPNGramModel` | Extends the base model with three-component linear interpolation for sufficiently long contexts and orders of at least 3. |
+The `LIPNGramModel` class extends the traditional n-gram model by combining probability estimates from different n-gram orders.
 
-### Decoding strategies
+This approach allows lower-order distributions to contribute to predictions when higher-order contextual information is limited.
 
-| Method | Behavior |
-| --- | --- |
-| `generate_random(context)` | Samples using the model's weights. |
-| `generate_highest(context)` | Selects a highest-scoring word (greedy decoding). |
-| `generate_top_k(context, k)` | Samples uniformly among up to k highest-scoring positive-weight candidates. |
-| `generate_top_p(context, p)` | Samples by weight from a cumulative-score candidate set (intended nucleus sampling). |
+The interpolation weights can be adjusted interactively, allowing users to investigate how different model orders influence text generation.
 
-## Getting started
+The current implementation combines the three highest n-gram orders when sufficient context is available and the selected order is at least three.
 
-### Option A — Google Colab (recommended)
+### GPT-2
 
-1. Click the **Open In Colab** badge above.
-2. Connect to a Python runtime. A CPU runtime is sufficient.
-3. Add a code cell at the top and run:
+GPT-2 introduces transformer-based language modeling into the project using pretrained weights from Hugging Face.
+
+Unlike traditional n-gram models, GPT-2 operates on subword tokens and uses contextual representations learned during pretraining.
+
+Its integration provides an opportunity to explore the differences between statistical and neural approaches to language generation.
+
+## Text Generation Strategies
+
+The project supports several commonly used decoding strategies.
+
+| Strategy | Description |
+|---|---|
+| Greedy decoding | Selects the most probable candidate. |
+| Random sampling | Samples candidates according to their probabilities. |
+| Top-k sampling | Restricts sampling to the k most probable candidates. |
+| Top-p sampling | Restricts sampling to candidates covering a specified cumulative probability. |
+| Temperature scaling | Adjusts the sharpness of the probability distribution. |
+
+These strategies demonstrate how different decoding decisions can influence the coherence, diversity, and predictability of generated text.
+
+## Interactive Language Model Playground
+
+The project includes a Gradio-powered interface designed to illustrate the language generation process in real time.
+
+Users can:
+
+- Switch between statistical and transformer-based models.
+- Select the desired n-gram order.
+- Adjust linear interpolation weights.
+- Enter custom starting prompts.
+- Choose a sampling strategy.
+- Configure temperature, top-k, and top-p.
+- Control generation length and prediction speed.
+- Observe text generation one word or token at a time.
+- Visualize probability distributions.
+- Inspect generation history and prediction statistics.
+- Stop or reset generation.
+
+### Understanding the Probability Visualizations
+
+The interface distinguishes between two probability distributions:
+
+**Model probability:** The normalized probability assigned to each candidate by the selected language model before decoding adjustments.
+
+**Sampling probability:** The probability of actually selecting a candidate after applying temperature and the chosen sampling strategy.
+
+Visualizing both distributions helps demonstrate the distinction between language modeling and decoding.
+
+### Generation Process
+
+Starting prompt → Language model → Probability distribution → Sampling strategy → Candidate selection → Updated text → Repeat
+
+This process continues until the generation limit is reached, an end marker is selected, or no valid continuation is available.
+
+## Getting Started
+
+### Option 1: Google Colab (Recommended)
+
+Google Colab provides the simplest way to run the project without configuring a local Python environment.
+
+1. Open the notebook using the link below.
+
+   [Launch the project in Google Colab](https://colab.research.google.com/github/AyomideOlumideAttah/Language-Model-Implementations/blob/main/language_model_implementations.ipynb)
+
+2. For faster GPT-2 inference, optionally enable a GPU:
+
+   **Runtime → Change runtime type → GPU**
+
+3. Install the required dependencies if they are not already installed by the notebook:
 
    ```python
-   %pip install -q numpy datasets nltk ipython
+   %pip install -q numpy pandas nltk datasets torch transformers gradio plotly
    ```
 
-4. Run the two model-definition cells in order.
-5. Run the small corpus examples before proceeding to the Wikipedia section.
-6. Execute the Wikipedia cells in order if you want to explore the larger experiment. The notebook downloads NLTK's `punkt_tab` resource automatically.
+4. Execute the notebook cells in sequential order to initialize the models, prepare the training corpora, and launch the interface.
 
-An internet connection is required for package installation and Wikipedia streaming.
+5. Open the Gradio URL displayed after executing the interface cell.
 
-### Option B — Run locally with Jupyter
+Keep the Colab runtime active while using the application.
 
-Clone the repository:
+An internet connection is required to download the Wikipedia dataset and pretrained GPT-2 weights.
+
+**Note:** Gradio links created using `share=True` are temporary and publicly accessible.
+
+### Option 2: Local Installation
+
+Python 3.10 or newer is recommended.
+
+**Step 1: Clone the repository**
 
 ```bash
 git clone https://github.com/AyomideOlumideAttah/Language-Model-Implementations.git
+
 cd Language-Model-Implementations
 ```
 
-Create a virtual environment (recommended):
+**Step 2: Create a virtual environment**
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in Windows PowerShell.
+Activate the environment on Windows PowerShell:
 
-Install dependencies and launch JupyterLab:
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Or on macOS/Linux:
 
 ```bash
-python -m pip install numpy datasets nltk ipython jupyterlab
-jupyter lab language_model_implementations.ipynb
+source .venv/bin/activate
 ```
 
-Select a Python kernel from the environment and execute the notebook from top to bottom. Start with the small examples if memory is limited.
+**Step 3: Install the dependencies**
 
-## Quick example
+```bash
+python -m pip install --upgrade pip
 
-After executing the model-definition cells, add the following cell:
+python -m pip install numpy pandas nltk datasets torch transformers gradio plotly notebook
+```
+
+**Step 4: Launch Jupyter Notebook**
+
+```bash
+jupyter notebook language_model_implementations.ipynb
+```
+
+Execute the notebook cells sequentially.
+
+Colab-specific cells may require minor adjustments when running locally.
+
+**Step 5: Launch the Gradio application**
+
+Execute the interface section of the notebook.
+
+For local-only access, change the Gradio launch configuration to:
 
 ```python
-corpus = [
-    "<s> I enjoy learning about language </s>",
-    "<s> I enjoy learning about mathematics </s>",
-    "<s> We enjoy studying language </s>",
-]
-
-n = 2
-model = NGramModel(n, corpus)
-context = ["<s>"]
-
-for _ in range(20):
-    word = model.generate_random(context)
-    if not word or word == "</s>":
-        break
-    context.append(word)
-
-print(" ".join(context[1:]))
+demo.launch(share=False)
 ```
 
-An example of possible output is:
+Open the local URL displayed in the output.
 
-```text
-I enjoy learning about language
-```
+## Datasets
 
-Sampling is stochastic, so results may differ between runs. Start prompts with known vocabulary tokens, such as the sentence-start marker `<s>`.
+### Synthetic Corpora
 
-## Experiments
+Small, manually constructed collections of sentences are used to demonstrate and validate foundational n-gram modeling concepts within controlled environments.
 
-| Corpus | Model order | Focus |
-| --- | --- | --- |
-| Fruit-themed toy corpus | 2 | Basic weighted generation |
-| School-subject toy corpus | 3 | Top-k and top-p decoding |
-| English Wikipedia sample | 5 | Generation with longer contexts and natural text |
+These corpora make it easier to understand vocabulary construction, conditional probabilities, and sampling behavior.
 
-The Wikipedia experiment uses the [Wikimedia Wikipedia dataset](https://huggingface.co/datasets/wikimedia/wikipedia), configuration `20231101.en`. Articles are streamed, split into sentences and sampled until 500 eligible sentences are collected. This is a small exploratory corpus, not training on all of Wikipedia or a uniformly sampled global benchmark.
+### English Wikipedia
 
-## Repository structure
+A sample of English Wikipedia is used to experiment with more realistic natural language.
 
-```text
-Language-Model-Implementations/
-├── language_model_implementations.ipynb
-└── README.md
-```
+The dataset is accessed through Hugging Face Datasets using streaming, avoiding the need to download the entire Wikipedia corpus into memory.
 
-The notebook contains the model implementations, corpus preparation and generation experiments.
+NLTK is used for sentence tokenization.
 
-## Implementation notes and limitations
+Dataset: [Wikimedia Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia)
 
-- Higher-order tables use dense NumPy vectors per observed context. Memory can grow rapidly with vocabulary size; reduce the Wikipedia sample limit or model order if the runtime runs out of RAM.
-- The current unigram implementation divides by vocabulary size rather than total token count. Weighted random sampling can still use these relative weights, but normalized probabilities are needed for perplexity and standard top-p decoding.
-- The current interpolation routine references a global `n` in some branches; keep `n` consistent with the model order in the notebook, or replace those references with `self.n` before mixing model orders.
-- Missing contexts can return zero vectors, and unseen prompt words may raise a lookup error. Interpolation does not currently guarantee normalization when component contexts are missing.
-- The experiments demonstrate generation rather than held-out quantitative evaluation.
+### Pretrained GPT-2
 
-## Future directions
+The transformer-based model uses pretrained GPT-2 weights.
 
-Possible extensions to the project include:
+Model: [OpenAI GPT-2](https://huggingface.co/openai-community/gpt2)
 
-- Sparse successor counts and compact disk-backed storage.
-- Properly normalized smoothing and unknown-word handling.
-- Perplexity, coverage, runtime and memory benchmarks on held-out data.
-- An interactive Gradio playground for comparing model orders and decoding methods.
-- Comparisons with neural language models such as GPT-2.
+## Suggested Experiments
 
-## Author
+The interactive interface can be used to investigate several important language modeling concepts.
 
-**Ayomide Olumide-Attah** — [GitHub](https://github.com/AyomideOlumideAttah)
+### Experiment 1: Effect of N-Gram Order
 
-This project is an exploration of the statistical ideas underlying language modeling and a practical starting point for understanding more advanced NLP systems.
+Generate text using different n-gram orders and observe how increasing the amount of contextual information affects predictions, coherence, and unseen-context failures.
+
+### Experiment 2: Effect of Linear Interpolation
+
+Adjust interpolation weights to explore the relative contributions of higher- and lower-order language models.
+
+### Experiment 3: Comparison of Sampling Strategies
+
+Generate text from the same starting prompt using greedy decoding, random sampling, top-k sampling, and nucleus sampling.
+
+Observe how the sampling distribution changes under each strategy.
+
+### Experiment 4: Effect of Temperature
+
+Compare generation at different temperature settings:
+
+- Low temperature: more concentrated predictions.
+- Temperature of 1: unchanged probability scaling.
+- High temperature: more diverse predictions.
+
+### Experiment 5: Statistical Models vs. Transformers
+
+Compare text generated by n-gram models, interpolated n-gram models, and GPT-2.
+
+Investigate differences in contextual understanding, diversity, vocabulary, and generation behavior.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| NumPy | Numerical operations and probability distributions |
+| NLTK | Sentence tokenization |
+| Hugging Face Datasets | Dataset loading and streaming |
+| Hugging Face Transformers | Pretrained transformer models |
+| PyTorch | Neural language model inference |
+| Gradio | Interactive web interface |
+| Plotly | Probability distribution visualization |
+| pandas | Generation history and tabular data |
+| Google Colab | Notebook execution and GPU acceleration |
+
+## Repository Structure
+
+    Language-Model-Implementations/
+    │
+    ├── language_model_implementations.ipynb
+    └── README.md
+
+The notebook contains the language model implementations, corpus preparation, generation experiments, and interactive application.
+
+## Limitations
+
+- Unsmoothed n-gram models may fail to generate continuations for previously unseen contexts.
+- Increasing the n-gram order can increase memory consumption and data sparsity.
+- Linear interpolation may still produce incomplete probability mass when component distributions are unavailable. Normalization for sampling does not itself resolve every smoothing issue.
+- Statistical models generate words, whereas GPT-2 generates subword tokens.
+- Word-level and subword-level perplexity scores are not directly comparable.
+- Neural language model inference may be slower on CPU-only environments.
+
+These limitations provide opportunities to explore the practical challenges of language modeling.
+
+## Future Improvements
+
+- [ ] Comprehensive perplexity benchmarking.
+- [ ] Prediction accuracy and vocabulary coverage evaluation.
+- [ ] Memory and inference performance comparisons.
+- [ ] Additional smoothing algorithms.
+- [ ] More memory-efficient probability storage.
+- [ ] GPT-2 fine-tuning experiments on Wikipedia.
+- [ ] Integration of additional pretrained language models.
+- [ ] Side-by-side model comparison.
+- [ ] Visualization of individual interpolation contributions.
+- [ ] Manual token selection and step-by-step generation.
+
+## Educational Objectives
+
+This project is designed to develop a deeper understanding of:
+
+- Natural language processing.
+- Statistical language modeling.
+- Conditional probability distributions.
+- N-gram models and smoothing techniques.
+- Autoregressive text generation.
+- Sampling and decoding algorithms.
+- Transformer-based language models.
+- Interactive machine learning visualization.
+
+By combining foundational implementations with modern pretrained models, the project bridges the gap between classical NLP techniques and contemporary generative artificial intelligence.
 
 ## References
 
-- [Speech and Language Processing — Jurafsky & Martin](https://web.stanford.edu/~jurafsky/slp3/)
-- [Wikimedia Wikipedia dataset](https://huggingface.co/datasets/wikimedia/wikipedia)
-- [NLTK documentation](https://www.nltk.org/)
-- [NumPy documentation](https://numpy.org/doc/)
+- [Speech and Language Processing — Daniel Jurafsky and James H. Martin](https://web.stanford.edu/~jurafsky/slp3/)
+- [Language Models are Unsupervised Multitask Learners — GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)
+- [Hugging Face Transformers Documentation](https://huggingface.co/docs/transformers/)
+- [PyTorch Documentation](https://pytorch.org/docs/stable/index.html)
+- [Gradio Documentation](https://www.gradio.app/docs)
+
+## Author
+
+**Ayomide Olumide-Attah**
+
+[GitHub Profile](https://github.com/AyomideOlumideAttah)
+
+---
+
+*Understanding language generation, one prediction at a time.*
+
+If you find this project interesting or useful, consider giving the repository a star!
